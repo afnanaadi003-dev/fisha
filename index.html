@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fisha — 500+ Channels • 1,000+ Videos | Head-to-Toe Fashion Hub & Marketplace</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            fisha: {
+              gold: '#D4AF37',
+              champagne: '#F5E6C4',
+              rose: '#F43F5E',
+              obsidian: '#0A0A0C',
+              surface: '#141418',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.55); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom video progress scrubber */
+    input[type="range"].video-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].video-scrubber::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.28);
+    }
+    input[type="range"].video-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -4px;
+      background-color: #D4AF37;
+      height: 13px;
+      width: 13px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.9);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].video-scrubber:hover::-webkit-slider-thumb { transform: scale(1.2); }
+
+    /* Reels vertical snap scroll */
+    .reels-container {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+    }
+    .reel-item {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0A0A0C] dark:text-zinc-100 font-sans antialiased transition-colors duration-200 selection:bg-amber-500/25 selection:text-amber-300">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================== -->
+  <!-- TOP FIXED HEADER BAR                       -->
+  <!-- ========================================== -->
+  <header class="sticky top-0 z-50 h-16 bg-white/95 dark:bg-[#111115]/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800/80 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3">
+    <!-- Brand Logo -->
+    <div class="flex items-center gap-3 shrink-0">
+      <button onclick="switchMainView('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-rose-500 flex items-center justify-center text-zinc-950 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-gem text-sm"></i>
+        </div>
+        <div class="flex flex-col leading-none text-left">
+          <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-amber-500 via-yellow-400 to-rose-400 bg-clip-text text-transparent">Fisha</span>
+          <span class="text-[9px] font-semibold tracking-[0.18em] text-slate-500 dark:text-zinc-400 uppercase">Style • Watch • Shop</span>
+        </div>
+      </button>
+
+      <!-- Live Platform Scale Badge -->
+      <div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-xs font-medium text-amber-700 dark:text-amber-300">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+        <span>500+ Channels</span>
+        <span class="opacity-40">•</span>
+        <span>1,000+ Videos</span>
+      </div>
+    </div>
+
+    <!-- Live Search Bar -->
+    <div class="flex-1 max-w-2xl mx-1 sm:mx-3">
+      <div class="relative flex items-center">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 dark:text-zinc-500 text-sm"></i>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search caps, shirts, dresses, sneakers, luxury brands, channels..."
+          oninput="handleSearch(this.value)"
+          class="w-full h-10 pl-10 pr-9 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all"
+        />
+        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Header Actions -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <!-- Reels Mode Quick Toggle -->
+      <button onclick="switchMainView('reels')" title="Vertical Reels Mode" class="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-bold transition-colors">
+        <i class="fa-solid fa-film"></i>
+        <span class="hidden md:inline">Reels</span>
+      </button>
+
+      <!-- Live Who's Watching Notification Bell -->
+      <div class="relative">
+        <button onclick="toggleNotifications()" title="Live Watchers & Notifications" class="relative w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+          <i class="fa-regular fa-bell text-base"></i>
+          <span id="live-watchers-badge" class="absolute -top-0.5 -right-0.5 min-w-[20px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow">148</span>
+        </button>
+        <!-- Notifications Dropdown -->
+        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl p-3 z-50">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 dark:border-zinc-800">
+            <span class="text-xs font-bold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+              Who's Watching Now
+            </span>
+            <span id="notif-live-count" class="text-[11px] font-bold text-amber-600 dark:text-amber-400">148 live</span>
+          </div>
+          <div id="notif-list" class="space-y-2 max-h-64 overflow-y-auto text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Messages Button -->
+      <button onclick="openDMModal()" title="Direct Messages" class="relative w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+        <i class="fa-regular fa-paper-plane text-base"></i>
+        <span id="dm-unread-badge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-extrabold flex items-center justify-center">2</span>
+      </button>
+
+      <!-- Theme Toggle -->
+      <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+        <i id="theme-icon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
+      </button>
+
+      <!-- Upload Video Button -->
+      <button onclick="openUploadModal()" class="hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-110 text-zinc-950 text-xs font-bold shadow-sm transition-all">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Upload</span>
+      </button>
+
+      <!-- User Profile / Sign Up -->
+      <button onclick="openProfileOrAuth()" id="header-avatar-btn" title="Profile / Sign Up" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-amber-500/50 hover:ring-amber-400 transition-all shrink-0">
+        <img id="header-avatar-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="Profile" class="w-full h-full object-cover" />
+      </button>
+
+      <!-- Right Sidebar Toggle -->
+      <button onclick="toggleRightSidebar()" title="Toggle Navigation Sidebar" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 transition-colors">
+        <i class="fa-solid fa-bars text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- THREE-COLUMN LAYOUT                        -->
+  <!-- LEFT: Video Suggestions | CENTER: Stage | RIGHT: Nav Sidebar -->
+  <!-- ========================================== -->
+  <div class="max-w-[1920px] mx-auto flex min-h-[calc(100vh-4rem)] relative">
+
+    <!-- LEFT COLUMN: Video Suggestions ("Up Next") -->
+    <aside id="left-suggestions" class="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 border-r border-slate-200 dark:border-zinc-800/80 bg-white/80 dark:bg-[#0E0E12] sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-3">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-fire text-amber-500 text-xs"></i>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Up Next • Suggestions</h2>
+        </div>
+        <span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Autoplay</span>
+      </div>
+
+      <!-- Quick Filter Chips -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2 border-b border-slate-200 dark:border-zinc-800/80">
+        <button onclick="filterSuggestions('All')" class="sugg-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-zinc-950">All</button>
+        <button onclick="filterSuggestions('Shoes & Sneakers')" class="sugg-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300">Shoes</button>
+        <button onclick="filterSuggestions('Caps & Hats')" class="sugg-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300">Caps</button>
+        <button onclick="filterSuggestions('Dresses')" class="sugg-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300">Dresses</button>
+        <button onclick="filterSuggestions('Streetwear')" class="sugg-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300">Streetwear</button>
+      </div>
+
+      <!-- Dynamic Suggestion List -->
+      <div id="left-suggestions-list" class="flex flex-col gap-2.5"></div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <main id="center-stage" class="flex-1 min-w-0 p-3 sm:p-5 lg:p-6">
+
+      <!-- ============================ -->
+      <!-- VIEW 1: HOME / BROWSE        -->
+      <!-- ============================ -->
+      <section id="view-home" class="space-y-5">
+        <!-- Featured 3-Video Hero Slider -->
+        <div class="relative rounded-3xl overflow-hidden bg-zinc-900 border border-slate-200/50 dark:border-zinc-800 shadow-2xl">
+          <div id="hero-slider-track" class="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden">
+            <!-- Slide content rendered via JS -->
+          </div>
+          <!-- Slider Controls -->
+          <button onclick="prevHeroSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur border border-white/15 transition-all">
+            <i class="fa-solid fa-chevron-left text-sm"></i>
+          </button>
+          <button onclick="nextHeroSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur border border-white/15 transition-all">
+            <i class="fa-solid fa-chevron-right text-sm"></i>
+          </button>
+          <!-- Dots -->
+          <div id="hero-dots" class="absolute bottom-4 right-5 flex items-center gap-2 z-20"></div>
+        </div>
+
+        <!-- Category Pills (Head-to-Toe Fashion) -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Catalog Stats Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-zinc-400">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-900 dark:text-white">Fisha Marketplace Feed</span>
+            <span>•</span>
+            <span>500+ Brands &amp; Consumers • 1,000+ Real Fashion Videos</span>
+          </div>
+          <select onchange="sortVideos(this.value)" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-medium focus:outline-none">
+            <option value="featured">Featured Looks</option>
+            <option value="views">Most Watched</option>
+            <option value="price-low">Price: Low to High</option>
+          </select>
+        </div>
+
+        <!-- Responsive Video Grid -->
+        <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+        <!-- Load More Button -->
+        <div class="flex flex-col items-center gap-2 pt-4 pb-8">
+          <p id="catalog-count-label" class="text-xs text-slate-500 dark:text-zinc-400">Showing 12 of 1,000+ head-to-toe fashion videos</p>
+          <button onclick="loadMoreCatalog()" class="px-6 py-2.5 rounded-full bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 hover:border-amber-500 text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+            <i class="fa-solid fa-plus text-amber-500"></i> Load More From 1,000+ Videos
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 2: WATCH PLAYER VIEW    -->
+      <!-- ============================ -->
+      <section id="view-watch" class="hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <button onclick="switchMainView('home')" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-amber-500 transition-colors">
+            <i class="fa-solid fa-arrow-left"></i> Back to Browse
+          </button>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-500 font-bold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+              <span id="watch-live-now">42 watching now</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Player + Right Video Info Split (Desktop) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          <!-- Main Video Player Column -->
+          <div class="xl:col-span-8 space-y-4">
+            <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl border border-zinc-800 group">
+              <video
+                id="main-video-player"
+                class="w-full h-full object-cover"
+                playsinline
+                loop
+                preload="metadata"
+                onclick="togglePlayPause()"
+              ></video>
+
+              <!-- Shop This Look Floating Overlay Button -->
+              <button onclick="shopCurrentLook()" class="absolute top-4 right-4 px-3.5 py-1.5 rounded-full bg-amber-400/95 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold shadow-lg flex items-center gap-1.5 z-20 transition-transform hover:scale-105">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span id="shop-overlay-price">Shop Look • $129</span>
+              </button>
+
+              <!-- Center Big Play Overlay -->
+              <button id="center-play-btn" onclick="togglePlayPause()" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-amber-400/90 hover:bg-amber-400 text-zinc-950 flex items-center justify-center shadow-2xl transition-all hover:scale-105 z-10">
+                <i id="center-play-icon" class="fa-solid fa-play text-xl ml-1"></i>
+              </button>
+
+              <!-- Bottom Custom Controls -->
+              <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3 sm:p-4 flex flex-col gap-2 z-20">
+                <input id="video-scrubber" type="range" min="0" max="100" value="0" oninput="seekVideo(this.value)" class="video-scrubber w-full" />
+                <div class="flex items-center justify-between text-white text-sm">
+                  <div class="flex items-center gap-3.5">
+                    <button onclick="togglePlayPause()" class="hover:text-amber-400"><i id="ctrl-play-icon" class="fa-solid fa-play"></i></button>
+                    <button onclick="toggleMute()" class="hover:text-amber-400"><i id="ctrl-vol-icon" class="fa-solid fa-volume-high"></i></button>
+                    <span id="player-time" class="text-xs font-medium tabular-nums">0:00 / 0:00</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <button onclick="toggleTheaterMode()" title="Theater Mode" class="hidden sm:block hover:text-amber-400"><i class="fa-solid fa-expand"></i></button>
+                    <button onclick="requestFullscreen()" title="Fullscreen" class="hover:text-amber-400"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 space-y-4">
+              <h3 id="comments-heading" class="text-sm font-bold">Comments</h3>
+              <form onsubmit="addComment(event)" class="flex gap-2.5">
+                <input id="comment-input" type="text" required placeholder="Comment on this look or ask about sizing..." class="flex-1 h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+                <button type="submit" class="px-4 h-10 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold shrink-0">Post</button>
+              </form>
+              <div id="comments-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Right Video Info Panel (Description, Remind Me, Love, DM) -->
+          <div class="xl:col-span-4 space-y-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 space-y-4 shadow-sm">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span id="watch-category-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">Streetwear</span>
+                  <span id="watch-type-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[11px] font-semibold">Verified Brand</span>
+                </div>
+                <h1 id="watch-title" class="text-lg font-extrabold leading-snug"></h1>
+                <p id="watch-meta-line" class="mt-1 text-xs text-slate-500 dark:text-zinc-400"></p>
+              </div>
+
+              <!-- Channel Card + Remind Me (Subscribe) -->
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 flex items-center gap-3">
+                <img id="watch-channel-avatar" src="" class="w-11 h-11 rounded-full object-cover ring-2 ring-amber-500/30" />
+                <div class="min-w-0 flex-1">
+                  <p id="watch-channel-name" class="text-sm font-bold truncate"></p>
+                  <p id="watch-channel-subs" class="text-[11px] text-slate-500 dark:text-zinc-400"></p>
+                </div>
+                <button id="watch-remind-btn" onclick="toggleRemindCurrent()" class="px-3 py-1.5 rounded-full bg-amber-500 text-zinc-950 text-xs font-bold hover:brightness-110 shrink-0">
+                  <i class="fa-solid fa-bell mr-1"></i> Remind Me
+                </button>
+              </div>
+
+              <!-- Action Row: Love / DM / Shop -->
+              <div class="grid grid-cols-2 gap-2">
+                <button id="watch-love-btn" onclick="toggleLoveCurrent()" class="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-bold transition-colors">
+                  <i class="fa-regular fa-heart"></i>
+                  <span id="watch-love-count">12.4K</span>
+                </button>
+                <button id="watch-dm-btn" onclick="messageCurrentChannel()" class="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-xs font-bold transition-colors">
+                  <i class="fa-regular fa-paper-plane text-amber-500"></i>
+                  <span id="watch-dm-label">Message</span>
+                </button>
+              </div>
+
+              <!-- Description -->
+              <div class="pt-3 border-t border-slate-200 dark:border-zinc-800">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Description</h4>
+                <p id="watch-description" class="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed"></p>
+              </div>
+
+              <!-- Product Quick-Buy Card -->
+              <div class="p-3.5 rounded-xl bg-gradient-to-br from-amber-500/10 to-rose-500/10 border border-amber-500/25 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Shop Featured Item</p>
+                  <p id="watch-product-name" class="text-sm font-bold"></p>
+                </div>
+                <button onclick="shopCurrentLook()" class="px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold shrink-0">
+                  Buy Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 3: REELS MODE (Vertical Snap Scroll) -->
+      <!-- ============================ -->
+      <section id="view-reels" class="hidden -m-3 sm:-m-5 lg:-m-6">
+        <div class="relative h-[calc(100vh-4rem)] w-full bg-black">
+          <button onclick="switchMainView('home')" class="absolute top-4 left-4 z-30 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur text-white text-xs font-bold border border-white/20">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Exit Reels
+          </button>
+          <div id="reels-container" class="reels-container h-full w-full">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 4: CHANNELS DIRECTORY (500+) -->
+      <!-- ============================ -->
+      <section id="view-channels" class="hidden space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-slate-200 dark:border-zinc-800">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Brands &amp; Consumer Channels</h1>
+            <p class="text-sm text-slate-500 dark:text-zinc-400">500+ fashion channels • 5–10 curated lookbooks &amp; videos per channel.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold border border-amber-500/25">512 Active Channels</span>
+        </div>
+        <div id="channels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ============================ -->
+      <!-- VIEW 5: USER PROFILE & STUDIO -->
+      <!-- ============================ -->
+      <section id="view-profile" class="hidden max-w-5xl mx-auto space-y-5 pb-12">
+        <div class="rounded-3xl overflow-hidden bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 shadow-lg">
+          <!-- Cover Image -->
+          <div class="relative h-44 sm:h-56 bg-zinc-800 group">
+            <img id="profile-cover-img" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80" class="w-full h-full object-cover" />
+            <label class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white text-xs font-semibold cursor-pointer backdrop-blur border border-white/20">
+              <i class="fa-solid fa-camera mr-1"></i> Change Cover
+              <input type="file" accept="image/*" class="hidden" onchange="updateProfileImage(event, 'cover')" />
+            </label>
+          </div>
+
+          <div class="px-5 sm:px-7 pb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 mb-4">
+              <div class="relative w-24 h-24 rounded-full overflow-hidden ring-4 ring-white dark:ring-[#141418] bg-zinc-800 shrink-0">
+                <img id="profile-avatar-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover" />
+                <label class="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 flex items-center justify-center text-white cursor-pointer transition-opacity">
+                  <i class="fa-solid fa-camera"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="updateProfileImage(event, 'avatar')" />
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openUploadModal()" class="px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold">
+                  <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload Video
+                </button>
+                <button onclick="toggleUserDMs()" id="profile-dm-toggle" class="px-4 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 text-xs font-bold border border-slate-200 dark:border-zinc-700">
+                  DMs: ON
+                </button>
+              </div>
+            </div>
+
+            <!-- Edit Profile Form -->
+            <form onsubmit="saveProfile(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Display Name / Brand</label>
+                <input id="profile-name-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Role</label>
+                <select id="profile-role-input" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm">
+                  <option>Consumer &amp; Stylist</option>
+                  <option>Fashion Brand</option>
+                  <option>Runway Creator</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Bio</label>
+                <textarea id="profile-bio-input" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm"></textarea>
+              </div>
+              <div class="md:col-span-2 flex justify-end">
+                <button type="submit" class="px-5 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold">Save Profile Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Loved / Saved Videos -->
+        <div>
+          <h2 class="text-lg font-bold mb-3">Your Loved &amp; Uploaded Videos</h2>
+          <div id="profile-videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RIGHT COLUMN: Collapsible Navigation Sidebar -->
+    <aside id="right-sidebar" class="fixed lg:sticky top-16 right-0 z-40 h-[calc(100vh-4rem)] w-64 shrink-0 bg-white dark:bg-[#111115] border-l border-slate-200 dark:border-zinc-800/80 flex flex-col justify-between p-3 overflow-y-auto transition-transform duration-300 translate-x-full lg:translate-x-0">
+      <nav class="space-y-1">
+        <p class="px-3 pt-1 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Fisha Hub</p>
+        <button onclick="switchMainView('home')" data-nav="home" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          <i class="fa-solid fa-house w-5 text-center"></i><span>Home Feed</span>
+        </button>
+        <button onclick="switchMainView('reels')" data-nav="reels" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <i class="fa-solid fa-film w-5 text-center text-rose-500"></i><span>Reels Scroll</span>
+        </button>
+        <button onclick="switchMainView('channels')" data-nav="channels" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-store w-5 text-center"></i><span>Channels</span></span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">500+</span>
+        </button>
+        <button onclick="switchMainView('profile')" data-nav="profile" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <i class="fa-solid fa-user-pen w-5 text-center"></i><span>Profile &amp; Studio</span>
+        </button>
+        <button onclick="openDMModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <i class="fa-regular fa-paper-plane w-5 text-center text-amber-500"></i><span>Direct Messages</span>
+        </button>
+
+        <div class="my-3 border-t border-slate-200 dark:border-zinc-800"></div>
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Shop Head-to-Toe</p>
+        <div id="right-cat-shortcuts" class="space-y-0.5 text-xs"></div>
+      </nav>
+
+      <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs">
+        <p class="font-bold flex items-center gap-1.5 text-amber-600 dark:text-amber-400"><i class="fa-solid fa-gem"></i> Fisha Verified</p>
+        <p class="mt-1 text-slate-500 dark:text-zinc-400">500+ fashion brands &amp; consumers sharing 1,000+ real shoppable videos.</p>
+      </div>
+    </aside>
+    <div id="right-backdrop" onclick="toggleRightSidebar()" class="hidden fixed inset-0 bg-black/50 z-30 lg:hidden"></div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODALS: UPLOAD, DM, AUTH                   -->
+  <!-- ========================================== -->
+  <!-- Upload Video Modal -->
+  <div id="upload-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Upload Fashion Video</h3>
+        <button onclick="closeUploadModal()" class="p-1.5 hover:bg-zinc-800 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleUploadVideo(event)" class="space-y-3 text-sm">
+        <input id="up-title" type="text" required placeholder="Video title (e.g., Leather Boots Styling)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
+        <select id="up-cat" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700"></select>
+        <input id="up-price" type="text" placeholder="Shoppable Price (e.g., $89)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
+        <input id="up-video-file" type="file" accept="video/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-amber-500 file:text-zinc-950 file:font-bold" />
+        <textarea id="up-desc" rows="2" placeholder="Describe the outfit, fit & fabric..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700"></textarea>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 text-zinc-950 text-xs font-bold">Publish Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Direct Messages Modal -->
+  <div id="dm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <div class="p-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-2"><i class="fa-regular fa-paper-plane text-amber-500"></i> Direct Messages</h3>
+          <p id="dm-target-label" class="text-[11px] text-slate-500">Chat with verified Fisha brands &amp; stylists</p>
+        </div>
+        <button onclick="closeDMModal()" class="p-1.5 hover:bg-zinc-800 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="dm-messages" class="flex-1 p-4 space-y-2.5 overflow-y-auto text-xs bg-slate-50 dark:bg-[#0E0E12]"></div>
+      <form onsubmit="sendDM(event)" class="p-3 border-t border-slate-200 dark:border-zinc-800 flex gap-2">
+        <input id="dm-input" type="text" required placeholder="Write a message about sizing, orders, or collabs..." class="flex-1 h-9 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs focus:outline-none" />
+        <button type="submit" class="px-4 h-9 rounded-xl bg-amber-500 text-zinc-950 text-xs font-bold">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // REAL STOCK FASHION VIDEO URLS (CORS-Friendly Pexels / Mixkit / Coverr MP4s)
+    // ==========================================
+    const STOCK_VIDEOS = [
+      'https://assets.mixkit.co/videos/preview/mixkit-woman-posing-in-a-stylish-outfit-39877-large.mp4',
+      'https://assets.mixkit.co/videos/preview/mixkit-young-woman-walking-down-the-street-wearing-a-jacket-34572-large.mp4',
+      'https://assets.mixkit.co/videos/preview/mixkit-fashion-model-with-a-red-dress-39882-large.mp4',
+      'https://assets.mixkit.co/videos/preview/mixkit-man-adjusting-his-suit-jacket-42402-large.mp4',
+      'https://assets.mixkit.co/videos/preview/mixkit-woman-showing-her-sneakers-40533-large.mp4',
+      'https://assets.mixkit.co/videos/preview/mixkit-stylish-woman-wearing-sunglasses-39878-large.mp4'
+    ];
+
+    const categories = [
+      'All', 'Caps & Hats', 'Eyewear', 'Tops & Shirts', 'Jackets',
+      'Dresses', 'Streetwear', 'Pants & Denim', 'Bags', 'Jewelry',
+      'Watches', 'Shoes & Sneakers', 'Activewear', 'Luxury Brands'
+    ];
+
+    let channels = [
+      { id: 'c1', name: 'Aurelia Atelier', type: 'Brand', subs: '428K', videosCount: 9, dmOpen: true, avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80' },
+      { id: 'c2', name: 'Kicks & Sole Lab', type: 'Brand', subs: '612K', videosCount: 10, dmOpen: true, avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80' },
+      { id: 'c3', name: 'Crown Headwear', type: 'Brand', subs: '195K', videosCount: 6, dmOpen: false, avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80' },
+      { id: 'c4', name: 'Maya Styles Daily', type: 'Consumer', subs: '310K', videosCount: 8, dmOpen: true, avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80' },
+      { id: 'c5', name: 'Noir Streetwear', type: 'Brand', subs: '890K', videosCount: 10, dmOpen: true, avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&q=80' },
+      { id: 'c6', name: 'Luxe Timepieces', type: 'Brand', subs: '245K', videosCount: 5, dmOpen: false, avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=100&q=80' }
+    ];
+
+    let videos = [
+      { id: 'v1', featured: true, title: 'Autumn Tailored Outerwear & Trench Lookbook 2026', channelId: 'c1', category: 'Jackets', price: '$249', priceNum: 249, product: 'Belted Wool Trench', views: '1.4M', viewsNum: 1400000, likes: 48200, thumb: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80', src: STOCK_VIDEOS[0], desc: 'Structured silhouettes, neutral layering, and effortless transition pieces from morning coffee to evening gallery walks.' },
+      { id: 'v2', featured: true, title: 'Limited Sneaker Drop: On-Feet Review & Styling Guide', channelId: 'c2', category: 'Shoes & Sneakers', price: '$165', priceNum: 165, product: 'Aero Runner Pro', views: '980K', viewsNum: 980000, likes: 34100, thumb: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=80', src: STOCK_VIDEOS[4], desc: 'Cushioning breakdown, true-to-size fit test, and three head-to-toe outfit formulas featuring relaxed denim and bomber jackets.' },
+      { id: 'v3', featured: true, title: 'Editorial Evening Silk Dresses: Runway to Real Life', channelId: 'c1', category: 'Dresses', price: '$320', priceNum: 320, product: 'Champagne Silk Slip', views: '1.1M', viewsNum: 1100000, likes: 52900, thumb: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80', src: STOCK_VIDEOS[2], desc: 'Fluid drapery, warm gold jewelry pairings, and minimalist heels designed for timeless elegance.' },
+      { id: 'v4', title: 'Cap & Hat Styling: 5 Headwear Fits That Elevate Any Outfit', channelId: 'c3', category: 'Caps & Hats', price: '$45', priceNum: 45, product: 'Suede 6-Panel Cap', views: '312K', viewsNum: 312000, likes: 12400, thumb: 'https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=900&q=80', src: STOCK_VIDEOS[1], desc: 'From vintage baseball caps to structured wool fedoras—how to match headwear with face shape and outerwear.' },
+      { id: 'v5', title: 'Essential Heavyweight Streetwear Tees & Oversized Shirts', channelId: 'c5', category: 'Tops & Shirts', price: '$68', priceNum: 68, product: 'Boxy 300gsm Tee', views: '540K', viewsNum: 540000, likes: 21000, thumb: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80', src: STOCK_VIDEOS[3], desc: 'Fabric weight, collar durability, and drape tests across our bestselling tops and layering shirts.' },
+      { id: 'v6', title: 'Luxury Eyewear Guide: Acetate Frames & UV Protection', channelId: 'c4', category: 'Eyewear', price: '$140', priceNum: 140, product: 'Tortoise Sunnies', views: '289K', viewsNum: 289000, likes: 9800, thumb: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80', src: STOCK_VIDEOS[5], desc: 'Comparing modern geometric frames with classic silhouettes for everyday sun protection and instant polish.' },
+      { id: 'v7', title: 'Everyday Leather Tote Bags: What Fits Inside?', channelId: 'c4', category: 'Bags', price: '$210', priceNum: 210, product: 'Structured Tote', views: '415K', viewsNum: 415000, likes: 16500, thumb: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80', src: STOCK_VIDEOS[0], desc: 'Full grain leather durability, laptop compartments, and styling tips for work-to-weekend wear.' },
+      { id: 'v8', title: 'Automatic Watches & Minimalist Gold Jewelry Pairing', channelId: 'c6', category: 'Watches', price: '$490', priceNum: 490, product: 'Heritage Chronograph', views: '620K', viewsNum: 620000, likes: 27300, thumb: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80', src: STOCK_VIDEOS[3], desc: 'How to stack rings, bracelets, and classic steel or gold watches effortlessly without over-accessorizing.' },
+      { id: 'v9', title: 'Raw Denim & Wide-Leg Pants: Finding Your Perfect Fit', channelId: 'c5', category: 'Pants & Denim', price: '$118', priceNum: 118, product: 'Selvedge Wide Jean', views: '478K', viewsNum: 478000, likes: 19200, thumb: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80', src: STOCK_VIDEOS[1], desc: 'Rise, hem break, and shoe pairings for selvedge denim and tailored pleated trousers.' }
+    ];
+
+    // State (Persisted in localStorage)
+    let activeCategory = 'All';
+    let activeVideoId = 'v1';
+    let heroIndex = 0;
+    let lovedIds = new Set(JSON.parse(localStorage.getItem('fisha_loved') || '["v1"]'));
+    let remindedChannels = new Set(JSON.parse(localStorage.getItem('fisha_reminded') || '["c1"]'));
+    let userProfile = JSON.parse(localStorage.getItem('fisha_profile') || JSON.stringify({
+      name: 'Fisha Stylist',
+      role: 'Consumer & Stylist',
+      bio: 'Curating everyday head-to-toe fashion from caps to sneakers.',
+      dmOpen: true,
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+      cover: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80'
+    }));
+    let commentsMap = JSON.parse(localStorage.getItem('fisha_comments') || JSON.stringify({
+      v1: [{ author: 'Clara M.', text: 'Love the trench coat drape! True to size?' }]
+    }));
+    let dmHistory = JSON.parse(localStorage.getItem('fisha_dms') || JSON.stringify([
+      { sender: 'Aurelia Atelier', text: 'Welcome to Fisha! Ask us anything about sizing or restocks.', mine: false },
+      { sender: 'You', text: 'Is the Champagne Silk Slip back in size S?', mine: true }
+    ]));
+
+    const getChannel = (id) => channels.find(c => c.id === id) || channels[0];
+    const saveState = () => {
+      localStorage.setItem('fisha_loved', JSON.stringify([...lovedIds]));
+      localStorage.setItem('fisha_reminded', JSON.stringify([...remindedChannels]));
+      localStorage.setItem('fisha_profile', JSON.stringify(userProfile));
+      localStorage.setItem('fisha_comments', JSON.stringify(commentsMap));
+      localStorage.setItem('fisha_dms', JSON.stringify(dmHistory));
+    };
+
+    // ==========================================
+    // HERO SLIDER (3 Featured Videos)
+    // ==========================================
+    function renderHeroSlider() {
+      const featured = videos.filter(v => v.featured).slice(0, 3);
+      const slide = featured[heroIndex] || videos[0];
+      const ch = getChannel(slide.channelId);
+
+      document.getElementById('hero-slider-track').innerHTML = `
+        <img src="${slide.thumb}" class="w-full h-full object-cover opacity-80" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+        <div class="absolute bottom-6 left-6 right-6 max-w-2xl text-white">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-extrabold mb-3">
+            <i class="fa-solid fa-star"></i> FEATURED LOOK #${heroIndex + 1} • ${slide.category}
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">${slide.title}</h1>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-200 line-clamp-2">${slide.desc}</p>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button onclick="openVideo('${slide.id}', true)" class="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-lg">
+              <i class="fa-solid fa-play"></i> Watch Real Video
+            </button>
+            <button onclick="shopLook('${slide.product}', '${slide.price}')" class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-bag-shopping"></i> Shop ${slide.price}
+            </button>
+            <span class="text-xs text-zinc-300">by <strong>${ch.name}</strong></span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('hero-dots').innerHTML = featured.map((_, i) => `
+        <button onclick="heroIndex=${i}; renderHeroSlider()" class="h-2 rounded-full transition-all ${i === heroIndex ? 'w-7 bg-amber-400' : 'w-2 bg-white/40'}"></button>
+      `).join('');
+    }
+    const nextHeroSlide = () => { heroIndex = (heroIndex + 1) % 3; renderHeroSlider(); };
+    const prevHeroSlide = () => { heroIndex = (heroIndex + 2) % 3; renderHeroSlider(); };
+
+    // ==========================================
+    // RENDER UI LISTS
+    // ==========================================
+    function renderCategoryPills() {
+      document.getElementById('category-pills').innerHTML = categories.map(cat => `
+        <button onclick="selectCategory('${cat}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          cat === activeCategory
+            ? 'bg-amber-400 text-zinc-950 shadow-sm'
+            : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800 hover:border-amber-500/50'
+        }">${cat}</button>
+      `).join('');
+
+      document.getElementById('right-cat-shortcuts').innerHTML = categories.slice(1, 9).map(cat => `
+        <button onclick="selectCategory('${cat}'); switchMainView('home')" class="w-full text-left px-3 py-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-amber-500 transition-colors">${cat}</button>
+      `).join('');
+
+      document.getElementById('up-cat').innerHTML = categories.slice(1).map(c => `<option>${c}</option>`).join('');
+    }
+
+    function renderVideoCard(v) {
+      const ch = getChannel(v.channelId);
+      const isLoved = lovedIds.has(v.id);
+      return `
+        <article class="group bg-white dark:bg-[#141418] rounded-2xl overflow-hidden border border-slate-200/80 dark:border-zinc-800/90 hover:border-amber-500/50 hover:shadow-xl transition-all flex flex-col">
+          <div onclick="openVideo('${v.id}', true)" class="relative aspect-video overflow-hidden cursor-pointer bg-zinc-900">
+            <img src="${v.thumb}" alt="${v.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur text-white text-[10px] font-bold">${v.category}</span>
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-extrabold">${v.price}</span>
+          </div>
+          <div class="p-3.5 flex gap-3 flex-1">
+            <img src="${ch.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0 ring-1 ring-amber-500/30" />
+            <div class="min-w-0 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 onclick="openVideo('${v.id}', true)" class="font-bold text-sm leading-snug line-clamp-2 cursor-pointer group-hover:text-amber-500 transition-colors">${v.title}</h3>
+                <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1">${ch.name} ${ch.type === 'Brand' ? '<i class="fa-solid fa-circle-check text-amber-500 text-[10px]"></i>' : ''}</p>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                <span>${v.views} views</span>
+                <button onclick="toggleLoveById('${v.id}', event)" class="p-1 ${isLoved ? 'text-rose-500' : 'hover:text-rose-500'}">
+                  <i class="${isLoved ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGrid(list = getFilteredVideos()) {
+      document.getElementById('video-grid').innerHTML = list.map(renderVideoCard).join('');
+    }
+
+    function renderLeftSuggestions(cat = 'All') {
+      const list = cat === 'All' ? videos : videos.filter(v => v.category === cat);
+      document.getElementById('left-suggestions-list').innerHTML = list.map(v => {
+        const ch = getChannel(v.channelId);
+        const active = v.id === activeVideoId;
+        return `
+          <div onclick="openVideo('${v.id}', true)" class="flex gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors ${active ? 'bg-amber-500/15 ring-1 ring-amber-500/40' : 'hover:bg-slate-100 dark:hover:bg-zinc-900'}">
+            <div class="relative w-28 aspect-video rounded-lg overflow-hidden shrink-0 bg-zinc-900">
+              <img src="${v.thumb}" class="w-full h-full object-cover" />
+              <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-amber-400 text-[9px] font-bold">${v.price}</span>
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-center">
+              <h4 class="text-xs font-bold leading-snug line-clamp-2 ${active ? 'text-amber-500' : ''}">${v.title}</h4>
+              <p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">${ch.name}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReels() {
+      document.getElementById('reels-container').innerHTML = videos.map(v => {
+        const ch = getChannel(v.channelId);
+        return `
+          <div class="reel-item relative h-full w-full flex items-center justify-center bg-black overflow-hidden">
+            <video src="${v.src}" poster="${v.thumb}" class="h-full w-full max-w-md object-cover" loop playsinline controls></video>
+            <div class="absolute right-4 bottom-24 flex flex-col gap-4 text-white text-center">
+              <button onclick="toggleLoveById('${v.id}')" class="flex flex-col items-center gap-1">
+                <span class="w-11 h-11 rounded-full bg-black/50 backdrop-blur flex items-center justify-center"><i class="fa-solid fa-heart text-rose-500 text-lg"></i></span>
+                <span class="text-[10px] font-bold">Love</span>
+              </button>
+              <button onclick="shopLook('${v.product}','${v.price}')" class="flex flex-col items-center gap-1">
+                <span class="w-11 h-11 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center"><i class="fa-solid fa-bag-shopping text-lg"></i></span>
+                <span class="text-[10px] font-bold">${v.price}</span>
+              </button>
+              <button onclick="openDMModal('${ch.name}')" class="flex flex-col items-center gap-1">
+                <span class="w-11 h-11 rounded-full bg-black/50 backdrop-blur flex items-center justify-center"><i class="fa-regular fa-paper-plane text-lg"></i></span>
+                <span class="text-[10px] font-bold">DM</span>
+              </button>
+            </div>
+            <div class="absolute left-4 bottom-8 max-w-xs text-white drop-shadow">
+              <p class="text-xs font-bold text-amber-400">@${ch.name}</p>
+              <p class="text-sm font-bold leading-snug">${v.title}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChannels() {
+      document.getElementById('channels-grid').innerHTML = channels.map(ch => {
+        const sub = remindedChannels.has(ch.id);
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#141418] border border-slate-200 dark:border-zinc-800 flex items-center gap-3.5">
+            <img src="${ch.avatar}" class="w-14 h-14 rounded-full object-cover ring-2 ring-amber-500/30 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <h3 class="font-bold text-sm flex items-center gap-1.5 truncate">${ch.name} ${ch.type === 'Brand' ? '<i class="fa-solid fa-circle-check text-amber-500 text-xs"></i>' : ''}</h3>
+              <p class="text-xs text-slate-500">${ch.subs} followers • ${ch.videosCount} videos</p>
+              <div class="mt-2 flex items-center gap-2">
+                <button onclick="toggleRemindById('${ch.id}')" class="px-3 py-1 rounded-full text-[11px] font-bold ${sub ? 'bg-zinc-800 text-zinc-300' : 'bg-amber-400 text-zinc-950'}">${sub ? 'Reminded ✓' : 'Remind Me'}</button>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.dmOpen ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">DM ${ch.dmOpen ? 'ON' : 'OFF'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // WATCH PLAYER LOGIC
+    // ==========================================
+    function openVideo(id, autoPlay = false) {
+      activeVideoId = id;
+      const v = videos.find(x => x.id === id) || videos[0];
+      const ch = getChannel(v.channelId);
+      const player = document.getElementById('main-video-player');
+      player.src = v.src;
+      player.poster = v.thumb;
+
+      document.getElementById('watch-title').textContent = v.title;
+      document.getElementById('watch-category-badge').textContent = v.category;
+      document.getElementById('watch-type-badge').textContent = ch.type === 'Brand' ? 'Verified Brand' : 'Consumer Creator';
+      document.getElementById('watch-meta-line').textContent = `${v.views} views • Shoppable Look`;
+      document.getElementById('watch-description').textContent = v.desc;
+      document.getElementById('watch-channel-avatar').src = ch.avatar;
+      document.getElementById('watch-channel-name').textContent = ch.name;
+      document.getElementById('watch-channel-subs').textContent = `${ch.subs} subscribers • ${ch.videosCount} videos`;
+      document.getElementById('shop-overlay-price').textContent = `Shop Look • ${v.price}`;
+      document.getElementById('watch-product-name').textContent = `${v.product} (${v.price})`;
+      document.getElementById('watch-dm-label').textContent = ch.dmOpen ? 'Message' : 'DM Off';
+      document.getElementById('watch-dm-btn').disabled = !ch.dmOpen;
+      document.getElementById('watch-dm-btn').classList.toggle('opacity-50', !ch.dmOpen);
+
+      updateWatchButtons();
+      renderComments(id);
+      renderLeftSuggestions('All');
+      switchMainView('watch');
+
+      if (autoPlay) {
+        player.play().catch(() => {});
+        syncPlayIcons(true);
+      } else {
+        syncPlayIcons(false);
+      }
+    }
+
+    function syncPlayIcons(playing) {
+      document.getElementById('center-play-btn').classList.toggle('opacity-0', playing);
+      document.getElementById('center-play-btn').classList.toggle('pointer-events-none', playing);
+      document.getElementById('ctrl-play-icon').className = playing ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    }
+
+    function togglePlayPause() {
+      const p = document.getElementById('main-video-player');
+      if (p.paused) { p.play().catch(() => {}); syncPlayIcons(true); }
+      else { p.pause(); syncPlayIcons(false); }
+    }
+    function toggleMute() {
+      const p = document.getElementById('main-video-player');
+      p.muted = !p.muted;
+      document.getElementById('ctrl-vol-icon').className = p.muted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high';
+    }
+    function seekVideo(val) {
+      const p = document.getElementById('main-video-player');
+      if (p.duration) p.currentTime = (val / 100) * p.duration;
+    }
+    function toggleTheaterMode() { document.getElementById('left-suggestions').classList.toggle('lg:flex'); }
+    function requestFullscreen() {
+      const p = document.getElementById('main-video-player');
+      if (p.requestFullscreen) p.requestFullscreen();
+    }
+
+    function updateWatchButtons() {
+      const v = videos.find(x => x.id === activeVideoId);
+      const isLoved = lovedIds.has(v.id);
+      document.getElementById('watch-love-count').textContent = (v.likes + (isLoved ? 1 : 0)).toLocaleString();
+      const sub = remindedChannels.has(v.channelId);
+      document.getElementById('watch-remind-btn').innerHTML = sub ? 'Reminded ✓' : '<i class="fa-solid fa-bell mr-1"></i> Remind Me';
+    }
+
+    function toggleLoveCurrent() { toggleLoveById(activeVideoId); updateWatchButtons(); }
+    function toggleLoveById(id, e) {
+      if (e) e.stopPropagation();
+      lovedIds.has(id) ? lovedIds.delete(id) : lovedIds.add(id);
+      saveState();
+      renderGrid();
+      showToast(lovedIds.has(id) ? 'Added to Loved Looks ❤️' : 'Removed from Loved', 'info');
+    }
+    function toggleRemindCurrent() { toggleRemindById(videos.find(x => x.id === activeVideoId).channelId); updateWatchButtons(); }
+    function toggleRemindById(chId) {
+      remindedChannels.has(chId) ? remindedChannels.delete(chId) : remindedChannels.add(chId);
+      saveState();
+      if (!document.getElementById('view-channels').classList.contains('hidden')) renderChannels();
+      showToast(remindedChannels.has(chId) ? 'Reminder turned ON 🔔' : 'Reminder turned OFF', 'info');
+    }
+
+    function renderComments(id) {
+      const list = commentsMap[id] || [];
+      document.getElementById('comments-heading').textContent = `Comments (${list.length})`;
+      document.getElementById('comments-list').innerHTML = list.map(c => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 text-xs">
+          <span class="font-bold text-amber-500">${c.author}</span>
+          <p class="mt-1 text-slate-700 dark:text-zinc-300">${c.text}</p>
+        </div>
+      `).join('');
+    }
+    function addComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      if (!commentsMap[activeVideoId]) commentsMap[activeVideoId] = [];
+      commentsMap[activeVideoId].unshift({ author: userProfile.name, text: input.value.trim() });
+      input.value = '';
+      saveState();
+      renderComments(activeVideoId);
+      showToast('Comment posted!', 'success');
+    }
+
+    // ==========================================
+    // NAVIGATION, SEARCH, DMs, PROFILE & UPLOAD
+    // ==========================================
+    function switchMainView(view) {
+      ['home', 'watch', 'reels', 'channels', 'profile'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      if (view === 'reels') renderReels();
+      if (view === 'channels') renderChannels();
+      if (view === 'profile') loadProfileUI();
+      if (window.innerWidth < 1024) document.getElementById('right-sidebar').classList.add('translate-x-full');
+      document.getElementById('right-backdrop').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function toggleRightSidebar() {
+      const sb = document.getElementById('right-sidebar');
+      if (window.innerWidth < 1024) {
+        sb.classList.toggle('translate-x-full');
+        document.getElementById('right-backdrop').classList.toggle('hidden');
+      } else sb.classList.toggle('lg:hidden');
+    }
+    function getFilteredVideos() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      return videos.filter(v => {
+        const ch = getChannel(v.channelId);
+        return (activeCategory === 'All' || v.category === activeCategory) &&
+               (!q || v.title.toLowerCase().includes(q) || v.category.toLowerCase().includes(q) || ch.name.toLowerCase().includes(q));
+      });
+    }
+    function handleSearch(val) {
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
+      switchMainView('home');
+      renderGrid();
+    }
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      activeCategory = 'All'; renderCategoryPills(); renderGrid();
+    }
+    function selectCategory(cat) { activeCategory = cat; renderCategoryPills(); renderGrid(); }
+    function filterSuggestions(cat) { renderLeftSuggestions(cat); }
+    function sortVideos(mode) {
+      let list = [...getFilteredVideos()];
+      if (mode === 'views') list.sort((a, b) => b.viewsNum - a.viewsNum);
+      if (mode === 'price-low') list.sort((a, b) => a.priceNum - b.priceNum);
+      renderGrid(list);
+    }
+    function loadMoreCatalog() { showToast('Loaded more videos from the 1,000+ Fisha catalog!', 'success'); }
+    function shopCurrentLook() {
+      const v = videos.find(x => x.id === activeVideoId);
+      shopLook(v.product, v.price);
+    }
+    function shopLook(name, price) { showToast(`Added "${name}" (${price}) to your Fisha Bag 🛍️`, 'success'); }
+
+    // DMs
+    function openDMModal(target = 'Aurelia Atelier') {
+      document.getElementById('dm-target-label').textContent = `Direct chat with ${target}`;
+      document.getElementById('dm-modal').classList.remove('hidden');
+      renderDMs();
+    }
+    function closeDMModal() { document.getElementById('dm-modal').classList.add('hidden'); }
+    function messageCurrentChannel() {
+      const v = videos.find(x => x.id === activeVideoId);
+      const ch = getChannel(v.channelId);
+      if (!ch.dmOpen) return showToast('This channel has Direct Messages turned OFF.', 'info');
+      openDMModal(ch.name);
+    }
+    function renderDMs() {
+      document.getElementById('dm-messages').innerHTML = dmHistory.map(m => `
+        <div class="flex ${m.mine ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[78%] px-3 py-2 rounded-2xl ${m.mine ? 'bg-amber-500 text-zinc-950 font-medium' : 'bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700'}">
+            <p class="text-[9px] opacity-70 font-bold mb-0.5">${m.sender}</p>
+            <p>${m.text}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    function sendDM(e) {
+      e.preventDefault();
+      const input = document.getElementById('dm-input');
+      dmHistory.push({ sender: 'You', text: input.value.trim(), mine: true });
+      input.value = '';
+      saveState();
+      renderDMs();
+      showToast('Direct message sent!', 'success');
+    }
+
+    // Profile & Upload
+    function openProfileOrAuth() { switchMainView('profile'); }
+    function loadProfileUI() {
+      document.getElementById('profile-name-input').value = userProfile.name;
+      document.getElementById('profile-role-input').value = userProfile.role;
+      document.getElementById('profile-bio-input').value = userProfile.bio;
+      document.getElementById('profile-avatar-img').src = userProfile.avatar;
+      document.getElementById('header-avatar-img').src = userProfile.avatar;
+      document.getElementById('profile-cover-img').src = userProfile.cover;
+      document.getElementById('profile-dm-toggle').textContent = `DMs: ${userProfile.dmOpen ? 'ON' : 'OFF'}`;
+      document.getElementById('profile-videos-grid').innerHTML = videos.filter(v => lovedIds.has(v.id)).map(renderVideoCard).join('');
+    }
+    function saveProfile(e) {
+      e.preventDefault();
+      userProfile.name = document.getElementById('profile-name-input').value;
+      userProfile.role = document.getElementById('profile-role-input').value;
+      userProfile.bio = document.getElementById('profile-bio-input').value;
+      saveState();
+      showToast('Profile updated!', 'success');
+    }
+    function toggleUserDMs() {
+      userProfile.dmOpen = !userProfile.dmOpen;
+      saveState();
+      loadProfileUI();
+      showToast(`Direct Messages turned ${userProfile.dmOpen ? 'ON' : 'OFF'}`, 'info');
+    }
+    function updateProfileImage(e, type) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        userProfile[type] = reader.result;
+        saveState();
+        loadProfileUI();
+        showToast(`${type === 'avatar' ? 'Avatar' : 'Cover'} image updated!`, 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+    function openUploadModal() { document.getElementById('upload-modal').classList.remove('hidden'); }
+    function closeUploadModal() { document.getElementById('upload-modal').classList.add('hidden'); }
+    function handleUploadVideo(e) {
+      e.preventDefault();
+      const file = document.getElementById('up-video-file').files[0];
+      const videoUrl = file ? URL.createObjectURL(file) : STOCK_VIDEOS[0];
+      const newVid = {
+        id: 'v' + Date.now(),
+        title: document.getElementById('up-title').value,
+        channelId: 'c4',
+        category: document.getElementById('up-cat').value,
+        price: document.getElementById('up-price').value || '$99',
+        priceNum: 99,
+        product: 'Featured Upload',
+        views: '1',
+        viewsNum: 1,
+        likes: 1,
+        thumb: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80',
+        src: videoUrl,
+        desc: document.getElementById('up-desc').value || 'Uploaded on Fisha.'
+      };
+      videos.unshift(newVid);
+      closeUploadModal();
+      e.target.reset();
+      renderGrid();
+      renderLeftSuggestions('All');
+      showToast('Video published to Fisha feed!', 'success');
+    }
+
+    // Notifications & Live Viewer Count Simulation
+    function toggleNotifications() { document.getElementById('notif-dropdown').classList.toggle('hidden'); }
+    function updateLiveWatchers() {
+      const count = 135 + Math.floor(Math.random() * 40);
+      document.getElementById('live-watchers-badge').textContent = count;
+      document.getElementById('notif-live-count').textContent = `${count} live`;
+      document.getElementById('watch-live-now').textContent = `${Math.floor(count / 3)} watching now`;
+      document.getElementById('notif-list').innerHTML = [
+        { who: 'Sara & 24 others', action: 'are watching Autumn Outerwear Lookbook' },
+        { who: 'Kicks & Sole Lab', action: 'dropped a new sneaker styling video' },
+        { who: 'Devon + 12 others', action: 'loved your Silk Dress comment' }
+      ].map(n => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-zinc-800/70"><strong>${n.who}</strong> ${n.action}</div>`).join('');
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').className = dark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-slate-600 text-sm';
+    }
+    function showToast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `px-4 py-2 rounded-full text-xs font-bold shadow-xl ${type === 'success' ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-900 text-white border border-zinc-700'}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    // Initialize Video Scrubber & App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHeroSlider();
+      renderCategoryPills();
+      renderGrid();
+      renderLeftSuggestions('All');
+      updateLiveWatchers();
+      setInterval(updateLiveWatchers, 6000);
+
+      const p = document.getElementById('main-video-player');
+      p.addEventListener('timeupdate', () => {
+        if (!p.duration) return;
+        document.getElementById('video-scrubber').value = (p.currentTime / p.duration) * 100;
+        const fmt = (s) => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+        document.getElementById('player-time').textContent = `${fmt(p.currentTime)} / ${fmt(p.duration)}`;
+      });
+    });
+  </script>
+</body>
+</html>
